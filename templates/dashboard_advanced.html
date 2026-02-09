@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Threat Dashboard - Zero-Day Threat Prediction System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2 glow-text animated-text">Advanced Threat Dashboard</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="startStreaming">
+                    <i class="bi bi-play-circle"></i> Start Streaming
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="stopStreaming">
+                    <i class="bi bi-stop-circle"></i> Stop Streaming
+                </button>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle">
+                <i class="bi bi-calendar"></i> This week
+            </button>
+        </div>
+    </div>
+
+    <!-- System Stats Cards -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3 hologram-card">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-shield-lock"></i> Total Processed
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title" id="totalProcessed">0</h5>
+                    <p class="card-text">Vulnerabilities analyzed</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger mb-3 hologram-card">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-exclamation-triangle"></i> High Risk
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title" id="highRiskCount">0</h5>
+                    <p class="card-text">Critical threats detected</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3 hologram-card">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-radar"></i> Anomalies
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title" id="anomalyCount">0</h5>
+                    <p class="card-text">Unusual patterns found</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-3 hologram-card">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-clock"></i> Last Update
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title" id="lastUpdate">--:--:--</h5>
+                    <p class="card-text">Real-time monitoring</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card glow-border hologram-card mb-4">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-graph-up"></i> Threat Distribution
+                </div>
+                <div class="card-body">
+                    <canvas id="threatDistributionChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card glow-border hologram-card mb-4">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-speedometer2"></i> Risk Score Distribution
+                </div>
+                <div class="card-body">
+                    <canvas id="riskScoreChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Real-time Threats Table -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card glow-border hologram-card">
+                <div class="card-header cyber-header">
+                    <i class="bi bi-list-check"></i> Top Threats (Real-time)
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>CVE ID</th>
+                                    <th>Risk Score</th>
+                                    <th>Explanation</th>
+                                    <th>Recommendation</th>
+                                    <th>Last Seen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="threatsTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center">No threat data available. Start streaming to see real-time threats.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Initialize Socket.IO connection
+    const socket = io();
+    
+    // Initialize charts
+    let threatDistributionChart = null;
+    let riskScoreChart = null;
+    
+    // DOM elements
+    const totalProcessedElement = document.getElementById('totalProcessed');
+    const highRiskCountElement = document.getElementById('highRiskCount');
+    const anomalyCountElement = document.getElementById('anomalyCount');
+    const lastUpdateElement = document.getElementById('lastUpdate');
+    const threatsTableBody = document.getElementById('threatsTableBody');
+    const startStreamingButton = document.getElementById('startStreaming');
+    const stopStreamingButton = document.getElementById('stopStreaming');
+    
+    // Connect to server
+    socket.on('connect', function() {
+        console.log('Connected to server');
+    });
+    
+    // Handle threat updates
+    socket.on('threat_update', function(data) {
+        updateThreatDashboard(data);
+    });
+    
+    // Handle stats updates
+    socket.on('stats_update', function(data) {
+        updateStats(data);
+    });
+    
+    // Handle anomaly updates
+    socket.on('anomaly_update', function(data) {
+        updateAnomalies(data);
+    });
+    
+    // Update threat dashboard with new data
+    function updateThreatDashboard(data) {
+        // Update threats table
+        if (data.top_threats && data.top_threats.length > 0) {
+            let tableHtml = '';
+            data.top_threats.forEach(threat => {
+                tableHtml += `
+                    <tr>
+                        <td>${threat.asset_name}</td>
+                        <td>${threat.cve_id}</td>
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar ${getRiskClass(threat.risk_score)}" 
+                                     role="progressbar" style="width: ${threat.risk_score * 100}%"
+                                     aria-valuenow="${threat.risk_score}" aria-valuemin="0" aria-valuemax="100">
+                                    ${(threat.risk_score * 100).toFixed(1)}%
+                                </div>
+                            </div>
+                        </td>
+                        <td>${threat.explanation.substring(0, 100)}...</td>
+                        <td>${threat.recommendation.substring(0, 80)}...</td>
+                        <td>${formatDateTime(threat.timestamp)}</td>
+                    </tr>
+                `;
+            });
+            threatsTableBody.innerHTML = tableHtml;
+        }
+        
+        // Update charts
+        updateCharts(data);
+    }
+    
+    // Update system statistics
+    function updateStats(data) {
+        if (data.total_processed !== undefined) {
+            totalProcessedElement.textContent = data.total_processed;
+        }
+        if (data.high_risk_detected !== undefined) {
+            highRiskCountElement.textContent = data.high_risk_detected;
+        }
+        if (data.last_update) {
+            lastUpdateElement.textContent = formatTime(data.last_update);
+        }
+    }
+    
+    // Update anomaly information
+    function updateAnomalies(data) {
+        if (data.total_anomalies !== undefined) {
+            anomalyCountElement.textContent = data.total_anomalies;
+        }
+    }
+    
+    // Update charts with new data
+    function updateCharts(data) {
+        // Initialize charts if not already done
+        if (!threatDistributionChart) {
+            const threatCtx = document.getElementById('threatDistributionChart').getContext('2d');
+            threatDistributionChart = new Chart(threatCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Threat Count by Asset',
+                        data: [],
+                        backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 255, 204, 0.1)'
+                            },
+                            ticks: {
+                                color: '#00ffcc'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 255, 204, 0.1)'
+                            },
+                            ticks: {
+                                color: '#00ffcc'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#00ffcc'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        if (!riskScoreChart) {
+            const riskCtx = document.getElementById('riskScoreChart').getContext('2d');
+            riskScoreChart = new Chart(riskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Low Risk', 'Medium Risk', 'High Risk', 'Critical Risk'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.6)',
+                            'rgba(255, 206, 86, 0.6)',
+                            'rgba(255, 159, 64, 0.6)',
+                            'rgba(255, 99, 132, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(255, 99, 132, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#00ffcc',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Update threat distribution chart
+        if (data.top_threats && data.top_threats.length > 0) {
+            const assetCounts = {};
+            data.top_threats.forEach(threat => {
+                const asset = threat.asset_name;
+                assetCounts[asset] = (assetCounts[asset] || 0) + 1;
+            });
+            
+            const labels = Object.keys(assetCounts);
+            const counts = Object.values(assetCounts);
+            
+            threatDistributionChart.data.labels = labels;
+            threatDistributionChart.data.datasets[0].data = counts;
+            threatDistributionChart.update();
+        }
+        
+        // Update risk score distribution chart
+        if (data.top_threats && data.top_threats.length > 0) {
+            let low = 0, medium = 0, high = 0, critical = 0;
+            data.top_threats.forEach(threat => {
+                if (threat.risk_score >= 0.8) critical++;
+                else if (threat.risk_score >= 0.6) high++;
+                else if (threat.risk_score >= 0.4) medium++;
+                else low++;
+            });
+            
+            riskScoreChart.data.datasets[0].data = [low, medium, high, critical];
+            riskScoreChart.update();
+        }
+    }
+    
+    // Get CSS class based on risk score
+    function getRiskClass(score) {
+        if (score >= 0.8) return 'bg-danger';
+        if (score >= 0.6) return 'bg-warning';
+        if (score >= 0.4) return 'bg-info';
+        return 'bg-success';
+    }
+    
+    // Format datetime for display
+    function formatDateTime(isoString) {
+        if (!isoString) return '--:--:--';
+        const date = new Date(isoString);
+        return date.toLocaleString();
+    }
+    
+    // Format time for display
+    function formatTime(isoString) {
+        if (!isoString) return '--:--:--';
+        const date = new Date(isoString);
+        return date.toLocaleTimeString();
+    }
+    
+    // Event listeners for streaming controls
+    startStreamingButton.addEventListener('click', function() {
+        fetch('/api/start_streaming', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+        })
+        .catch(error => {
+            console.error('Error starting streaming:', error);
+            alert('Error starting streaming: ' + error.message);
+        });
+    });
+    
+    stopStreamingButton.addEventListener('click', function() {
+        fetch('/api/stop_streaming', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert(data.message);
+        })
+        .catch(error => {
+            console.error('Error stopping streaming:', error);
+            alert('Error stopping streaming: ' + error.message);
+        });
+    });
+    
+    // Request initial data
+    socket.emit('request_data', {});
+</script>
+{% endblock %}

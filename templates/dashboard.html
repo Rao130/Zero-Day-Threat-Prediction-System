@@ -1,0 +1,779 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Zero-Day Threat Prediction System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 glow-text animated-text">Threat Prediction Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary animated-button" id="runAnalysisBtn">
+                <i class="bi bi-play-circle"></i> RUN ANALYSIS
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary animated-button" id="exportReportBtn">
+                <i class="bi bi-download"></i> EXPORT REPORT
+            </button>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle animated-button">
+            <i class="bi bi-calendar"></i> LAST 7 DAYS
+        </button>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card scanlines hologram-card animated-card">
+            <div class="stat-number text-danger" id="criticalCount">0</div>
+            <div class="stat-label">CRITICAL THREATS</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card scanlines hologram-card animated-card">
+            <div class="stat-number text-warning" id="highCount">0</div>
+            <div class="stat-label">HIGH THREATS</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card scanlines hologram-card animated-card">
+            <div class="stat-number text-primary" id="mediumCount">0</div>
+            <div class="stat-label">MEDIUM THREATS</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card scanlines hologram-card animated-card">
+            <div class="stat-number text-success" id="lowCount">0</div>
+            <div class="stat-label">LOW THREATS</div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Configuration -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card scanlines hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-sliders"></i> ANALYSIS CONFIGURATION
+            </div>
+            <div class="card-body terminal-effect">
+                <form id="analysisForm">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="daysAhead" class="form-label glow-text-secondary">PREDICTION WINDOW (DAYS)</label>
+                            <input type="range" class="form-range" min="7" max="30" value="7" id="daysAhead" name="days_ahead">
+                            <div class="text-center"><span id="daysAheadValue" class="glow-text">7</span> DAYS</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="confidenceThreshold" class="form-label glow-text-secondary">CONFIDENCE THRESHOLD</label>
+                            <input type="range" class="form-range" min="0" max="100" value="70" id="confidenceThreshold">
+                            <div class="text-center"><span id="confidenceThresholdValue" class="glow-text">70</span>%</div>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="scoringMethod" class="form-label glow-text-secondary">SCORING METHOD</label>
+                            <select class="form-select" id="scoringMethod" name="scoring_method">
+                                <option value="baseline" selected>BASELINE SCORING</option>
+                                <option value="ai">AI ENHANCED SCORING</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label glow-text-secondary">ASSET TYPES</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="servers" checked>
+                                    <label class="form-check-label cyber-text" for="servers">SERVERS</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="workstations" checked>
+                                    <label class="form-check-label cyber-text" for="workstations">WORKSTATIONS</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="checkbox" id="network" checked>
+                                    <label class="form-check-label cyber-text" for="network">NETWORK</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- High Risk Assets -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card scanlines hologram-card">
+            <div class="card-header d-flex justify-content-between align-items-center cyber-header">
+                <span><i class="bi bi-exclamation-triangle"></i> HIGH RISK ASSETS</span>
+                <span class="badge bg-danger animated-badge" id="criticalBadge">0 CRITICAL</span>
+            </div>
+            <div class="card-body terminal-effect">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ASSET NAME</th>
+                                <th>ASSET TYPE</th>
+                                <th>CVE ID</th>
+                                <th>RISK SCORE</th>
+                                <th>EPSS SCORE</th>
+                                <th>DAYS PUBLISHED</th>
+                                <th>SCORING METHOD</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTable">
+                            <tr>
+                                <td colspan="8" class="text-center">
+                                    <button id="initialRunBtn" class="btn btn-primary animated-button">
+                                        <i class="bi bi-play-circle"></i> RUN INITIAL ANALYSIS
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Importance -->
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card scanlines hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-bar-chart"></i> FEATURE IMPORTANCE
+            </div>
+            <div class="card-body terminal-effect">
+                <canvas id="featureImportanceChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card scanlines hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-info-circle"></i> RISK DISTRIBUTION
+            </div>
+            <div class="card-body terminal-effect">
+                <canvas id="riskDistributionChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header cyber-header">
+                <h5 class="modal-title glow-text" id="reportModalLabel">THREAT REPORT</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body terminal-effect">
+                <div id="reportContent">
+                    <p class="text-center">LOADING REPORT<span class="blink">_</span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary animated-button" data-bs-dismiss="modal">CLOSE</button>
+                <button type="button" class="btn btn-primary animated-button" id="downloadReportBtn">DOWNLOAD REPORT</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Global variables to store chart instances
+    let featureImportanceChart = null;
+    let riskDistributionChart = null;
+    
+    // Update slider values
+    document.getElementById('daysAhead').addEventListener('input', function() {
+        document.getElementById('daysAheadValue').textContent = this.value;
+    });
+    
+    document.getElementById('confidenceThreshold').addEventListener('input', function() {
+        document.getElementById('confidenceThresholdValue').textContent = this.value;
+    });
+    
+    // Run analysis button
+    document.getElementById('runAnalysisBtn').addEventListener('click', function() {
+        runAnalysis();
+    });
+    
+    // Initial run button
+    document.getElementById('initialRunBtn').addEventListener('click', function() {
+        runAnalysis();
+    });
+    
+    // Export report button
+    document.getElementById('exportReportBtn').addEventListener('click', function() {
+        // Show report modal
+        const reportModal = new bootstrap.Modal(document.getElementById('reportModal'));
+        reportModal.show();
+        
+        // Fetch and display report
+        fetch('/api/reports/latest')
+        .then(response => response.json())
+        .then(data => {
+            displayReport(data);
+        })
+        .catch(error => {
+            console.error('Error fetching report:', error);
+            document.getElementById('reportContent').innerHTML = `
+                <div class="alert alert-danger">
+                    ERROR LOADING REPORT: ${error.message}
+                </div>
+            `;
+        });
+    });
+    
+    // Download report button
+    document.getElementById('downloadReportBtn').addEventListener('click', function() {
+        // Fetch the latest report and trigger download
+        fetch('/api/reports/latest')
+        .then(response => response.json())
+        .then(data => {
+            // Create a blob with the report data
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            
+            // Create a temporary link to trigger download
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `threat_report_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+            document.body.appendChild(a);
+            a.click();
+            
+            // Clean up
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        })
+        .catch(error => {
+            console.error('Error downloading report:', error);
+            alert('Error downloading report: ' + error.message);
+        });
+    });
+    
+    // Run analysis function
+    function runAnalysis() {
+        // Show loading state
+        const runBtn = document.getElementById('runAnalysisBtn');
+        const initialRunBtn = document.getElementById('initialRunBtn');
+        const originalText = runBtn.innerHTML;
+        runBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> RUNNING ANALYSIS...';
+        runBtn.disabled = true;
+        
+        if (initialRunBtn) {
+            initialRunBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> RUNNING ANALYSIS...';
+            initialRunBtn.disabled = true;
+        }
+        
+        // Collect form data
+        const formData = new FormData(document.getElementById('analysisForm'));
+        const daysAhead = document.getElementById('daysAhead').value;
+        
+        // Send request to backend
+        fetch('/run_analysis', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `days_ahead=${daysAhead}`
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                // Fetch updated results
+                fetch('/api/results')
+                .then(response => response.json())
+                .then(resultsData => {
+                    updateDashboard(resultsData.results, resultsData.report);
+                })
+                .catch(error => {
+                    console.error('Error fetching results:', error);
+                });
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error running analysis:', error);
+            alert('Error running analysis: ' + error.message);
+        })
+        .finally(() => {
+            // Reset button
+            runBtn.innerHTML = originalText;
+            runBtn.disabled = false;
+            
+            if (initialRunBtn) {
+                initialRunBtn.innerHTML = '<i class="bi bi-play-circle"></i> RUN INITIAL ANALYSIS';
+                initialRunBtn.disabled = false;
+            }
+        });
+    }
+    
+    // Update dashboard with results
+    function updateDashboard(results, report) {
+        // Update stats
+        const criticalCount = results.filter(r => r.risk_score >= 0.8).length;
+        const highCount = results.filter(r => r.risk_score >= 0.6 && r.risk_score < 0.8).length;
+        const mediumCount = results.filter(r => r.risk_score >= 0.4 && r.risk_score < 0.6).length;
+        const lowCount = results.filter(r => r.risk_score < 0.4).length;
+        
+        document.getElementById('criticalCount').textContent = criticalCount;
+        document.getElementById('highCount').textContent = highCount;
+        document.getElementById('mediumCount').textContent = mediumCount;
+        document.getElementById('lowCount').textContent = lowCount;
+        document.getElementById('criticalBadge').textContent = criticalCount + ' CRITICAL';
+        
+        // Update results table
+        const tableBody = document.getElementById('resultsTable');
+        tableBody.innerHTML = '';
+        
+        if (results.length > 0) {
+            // Sort by risk score (highest first)
+            results.sort((a, b) => b.risk_score - a.risk_score);
+            
+            // Show top 20 results
+            const topResults = results.slice(0, 20);
+            
+            topResults.forEach((result, index) => {
+                const row = document.createElement('tr');
+                row.className = getRiskClass(result.risk_score);
+                
+                // Determine scoring method display
+                let scoringMethodDisplay = 'UNKNOWN';
+                if (result.scoring_method) {
+                    scoringMethodDisplay = result.scoring_method === 'AI' || result.scoring_method === 'ai' ? 'AI ENHANCED' : 'BASELINE';
+                }
+                
+                row.innerHTML = `
+                    <td>${result.asset_name || 'UNKNOWN'}</td>
+                    <td><span class="badge bg-secondary">${result.features ? result.features.asset_type : 'UNKNOWN'}</span></td>
+                    <td><span class="badge bg-dark">${result.cve_id || 'UNKNOWN'}</span></td>
+                    <td>
+                        <span class="score-badge ${getRiskBadgeClass(result.risk_score)}">
+                            ${result.risk_score ? result.risk_score.toFixed(3) : 'N/A'}
+                        </span>
+                    </td>
+                    <td>${result.features && result.features.epss_score !== undefined ? result.features.epss_score.toFixed(3) : 'N/A'}</td>
+                    <td>${result.features && result.features.days_since_publication !== undefined ? result.features.days_since_publication : 'N/A'}</td>
+                    <td><span class="badge bg-${result.scoring_method === 'AI' || result.scoring_method === 'ai' ? 'success' : 'primary'}">${scoringMethodDisplay}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary details-btn animated-button" data-index="${index}">
+                            <i class="bi bi-eye"></i> DETAILS
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to details buttons
+            document.querySelectorAll('.details-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const index = this.getAttribute('data-index');
+                    showDetailedReport(topResults[index], report);
+                });
+            });
+        } else {
+            const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="8" class="text-center">NO THREAT DATA AVAILABLE</td>';
+            tableBody.appendChild(row);
+        }
+        
+        // Update charts
+        updateCharts(results);
+    }
+    
+    // Helper function to get risk class
+    function getRiskClass(score) {
+        if (score >= 0.8) return 'risk-critical';
+        if (score >= 0.6) return 'risk-high';
+        if (score >= 0.4) return 'risk-medium';
+        return 'risk-low';
+    }
+    
+    // Helper function to get risk badge class
+    function getRiskBadgeClass(score) {
+        if (score >= 0.8) return 'critical-badge';
+        if (score >= 0.6) return 'high-badge';
+        if (score >= 0.4) return 'medium-badge';
+        return 'low-badge';
+    }
+    
+    // Function to update charts
+    function updateCharts(results) {
+        // Destroy existing charts if they exist
+        try {
+            if (featureImportanceChart) {
+                featureImportanceChart.destroy();
+                featureImportanceChart = null;
+            }
+        } catch (e) {
+            console.warn('Error destroying feature importance chart:', e);
+            featureImportanceChart = null;
+        }
+        
+        try {
+            if (riskDistributionChart) {
+                riskDistributionChart.destroy();
+                riskDistributionChart = null;
+            }
+        } catch (e) {
+            console.warn('Error destroying risk distribution chart:', e);
+            riskDistributionChart = null;
+        }
+        
+        // Update feature importance chart
+        try {
+            const featureCtx = document.getElementById('featureImportanceChart').getContext('2d');
+            featureImportanceChart = new Chart(featureCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['EPSS SCORE', 'ASSET CRITICALITY', 'PATCH AVAILABILITY', 'EXPLOIT AVAILABILITY', 'DAYS PUBLISHED'],
+                    datasets: [{
+                        label: 'FEATURE IMPORTANCE',
+                        data: [30, 25, 20, 15, 10],
+                        backgroundColor: [
+                            'rgba(255, 51, 0, 0.7)',
+                            'rgba(0, 153, 204, 0.7)',
+                            'rgba(255, 153, 0, 0.7)',
+                            'rgba(0, 204, 0, 0.7)',
+                            'rgba(0, 153, 0, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 51, 0, 1)',
+                            'rgba(0, 153, 204, 1)',
+                            'rgba(255, 153, 0, 1)',
+                            'rgba(0, 204, 0, 1)',
+                            'rgba(0, 153, 0, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0, 100, 0, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(0, 204, 0, 0.7)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0, 100, 0, 0.1)'
+                            },
+                            ticks: {
+                                color: 'rgba(0, 204, 0, 0.7)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(0, 204, 0, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (e) {
+            console.error('Error creating feature importance chart:', e);
+        }
+        
+        // Update risk distribution chart
+        try {
+            const riskCtx = document.getElementById('riskDistributionChart').getContext('2d');
+            riskDistributionChart = new Chart(riskCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'],
+                    datasets: [{
+                        data: [
+                            document.getElementById('criticalCount').textContent,
+                            document.getElementById('highCount').textContent,
+                            document.getElementById('mediumCount').textContent,
+                            document.getElementById('lowCount').textContent
+                        ],
+                        backgroundColor: [
+                            'rgba(255, 51, 0, 0.7)',
+                            'rgba(255, 153, 0, 0.7)',
+                            'rgba(0, 153, 204, 0.7)',
+                            'rgba(0, 204, 0, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 51, 0, 1)',
+                            'rgba(255, 153, 0, 1)',
+                            'rgba(0, 153, 204, 1)',
+                            'rgba(0, 204, 0, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: 'rgba(0, 204, 0, 0.7)'
+                            }
+                        }
+                    }
+                }
+            });
+        } catch (e) {
+            console.error('Error creating risk distribution chart:', e);
+        }
+    }
+    
+    // Display detailed report in modal
+    function displayReport(reportData) {
+        if (!reportData || !reportData.executive_summary) {
+            document.getElementById('reportContent').innerHTML = `
+                <div class="alert alert-warning">
+                    NO REPORT DATA AVAILABLE
+                </div>
+            `;
+            return;
+        }
+        
+        let modalContent = `
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h3 class="glow-text">THREAT REPORT</h3>
+                        <p><strong>GENERATED:</strong> ${reportData.timestamp || 'N/A'}</p>
+                        <p><strong>SCORING METHOD:</strong> ${reportData.scoring_method === 'ai' ? 'AI ENHANCED' : 'BASELINE'}</p>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h4>EXECUTIVE SUMMARY</h4>
+                        <div class="alert alert-info terminal-effect">
+                            ${reportData.executive_summary || 'NO SUMMARY AVAILABLE'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h4>RISK CATEGORIZATION</h4>
+                        <ul class="list-group">
+        `;
+        
+        // Add risk categorization if available
+        if (reportData.risk_categorization) {
+            for (const [category, description] of Object.entries(reportData.risk_categorization)) {
+                modalContent += `<li class="list-group-item cyber-list-item">${category}: ${description}</li>`;
+            }
+        } else {
+            modalContent += `<li class="list-group-item cyber-list-item">NO RISK CATEGORIZATION DATA</li>`;
+        }
+        
+        modalContent += `
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h4>DETAILED FINDINGS</h4>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>ASSET</th>
+                                        <th>CVE</th>
+                                        <th>RISK SCORE</th>
+                                        <th>EPSS SCORE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+        `;
+        
+        // Add detailed findings if available
+        if (reportData.detailed_findings && reportData.detailed_findings.length > 0) {
+            reportData.detailed_findings.slice(0, 10).forEach(finding => {
+                modalContent += `
+                    <tr>
+                        <td>${finding.asset_name || 'UNKNOWN'}</td>
+                        <td>${finding.cve_id || 'UNKNOWN'}</td>
+                        <td>${finding.risk_score !== undefined ? finding.risk_score.toFixed(3) : 'N/A'}</td>
+                        <td>${finding.epss_score !== undefined ? finding.epss_score.toFixed(3) : 'N/A'}</td>
+                    </tr>
+                `;
+            });
+        } else {
+            modalContent += `<tr><td colspan="4">NO DETAILED FINDINGS AVAILABLE</td></tr>`;
+        }
+        
+        modalContent += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h4>ACTIONABLE RECOMMENDATIONS</h4>
+                        <div class="alert alert-warning terminal-effect">
+                            ${reportData.recommendations || 'NO RECOMMENDATIONS AVAILABLE'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Update modal content
+        document.getElementById('reportContent').innerHTML = modalContent;
+    }
+    
+    // Show detailed report for a specific finding
+    function showDetailedReport(assetData, reportData) {
+        // Find detailed finding in report data
+        let detailedFinding = null;
+        if (reportData && reportData.detailed_findings) {
+            detailedFinding = reportData.detailed_findings.find(f => 
+                f.cve_id === assetData.cve_id && f.asset_name === assetData.asset_name
+            );
+        }
+        
+        let modalContent = `
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h3 class="glow-text">DETAILED THREAT ANALYSIS</h3>
+                        <div class="card terminal-effect">
+                            <div class="card-body">
+                                <h4>ASSET: ${assetData.asset_name || 'UNKNOWN'}</h4>
+                                <p><strong>CVE ID:</strong> ${assetData.cve_id || 'UNKNOWN'}</p>
+                                <p><strong>RISK SCORE:</strong> 
+                                    <span class="score-badge ${getRiskBadgeClass(assetData.risk_score)}">
+                                        ${assetData.risk_score ? assetData.risk_score.toFixed(3) : 'N/A'}
+                                    </span>
+                                </p>
+                                <p><strong>SCORING METHOD:</strong> ${assetData.scoring_method === 'ai' ? 'AI ENHANCED' : 'BASELINE'}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <h5>THREAT INDICATORS</h5>
+                        <ul class="list-group">
+        `;
+        
+        // Add threat indicators if available
+        if (assetData.features) {
+            modalContent += `<li class="list-group-item cyber-list-item">EPSS SCORE: ${assetData.features.epss_score !== undefined ? assetData.features.epss_score.toFixed(3) : 'N/A'}</li>`;
+            modalContent += `<li class="list-group-item cyber-list-item">DAYS SINCE PUBLICATION: ${assetData.features.days_since_publication !== undefined ? assetData.features.days_since_publication : 'N/A'}</li>`;
+            modalContent += `<li class="list-group-item cyber-list-item">ASSET TYPE: ${assetData.features.asset_type || 'N/A'}</li>`;
+            modalContent += `<li class="list-group-item cyber-list-item">ATTACK COMPLEXITY: ${assetData.features.attack_complexity || 'N/A'}</li>`;
+        } else {
+            modalContent += `<li class="list-group-item cyber-list-item">NO THREAT INDICATORS AVAILABLE</li>`;
+        }
+        
+        modalContent += `
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>RISK ASSESSMENT</h5>
+                        <div class="alert alert-${getRiskLevelClass(assetData.risk_score)} terminal-effect">
+                            ${getRiskLevelText(assetData.risk_score)}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h5>KEY RISK FACTORS</h5>
+                        <ul>
+        `;
+        
+        // Add key factors if available
+        if (detailedFinding && detailedFinding.key_factors) {
+            detailedFinding.key_factors.forEach(factor => {
+                modalContent += `<li class="cyber-text">${factor}</li>`;
+            });
+        } else {
+            modalContent += `<li class="cyber-text">NO SPECIFIC RISK FACTORS IDENTIFIED</li>`;
+        }
+        
+        modalContent += `
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h5>RECOMMENDED ACTIONS</h5>
+                        <div class="alert alert-warning terminal-effect">
+                            ${assetData.recommendation || 'NO RECOMMENDATION AVAILABLE'}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Update modal content
+        document.getElementById('reportContent').innerHTML = modalContent;
+        
+        // Show the modal
+        const reportModal = new bootstrap.Modal(document.getElementById('reportModal'));
+        reportModal.show();
+    }
+    
+    // Helper function to get risk level class
+    function getRiskLevelClass(score) {
+        if (score >= 0.8) return 'danger';
+        if (score >= 0.6) return 'warning';
+        if (score >= 0.4) return 'primary';
+        return 'success';
+    }
+    
+    // Helper function to get risk level text
+    function getRiskLevelText(score) {
+        if (score >= 0.8) return 'CRITICAL RISK - IMMEDIATE ACTION REQUIRED';
+        if (score >= 0.6) return 'HIGH RISK - URGENT ATTENTION NEEDED';
+        if (score >= 0.4) return 'MEDIUM RISK - MONITOR CLOSELY';
+        return 'LOW RISK - NORMAL MONITORING';
+    }
+    
+    // Load initial data if available
+    window.addEventListener('load', function() {
+        fetch('/api/results')
+        .then(response => response.json())
+        .then(data => {
+            if (data.results && data.results.length > 0) {
+                updateDashboard(data.results, data.report);
+            }
+        })
+        .catch(error => {
+            console.log('NO INITIAL DATA AVAILABLE');
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,747 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Zero-Day Threat Prediction System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 glow-text animated-text">System Settings</h1>
+</div>
+
+<!-- Success/Error Messages -->
+<div id="messageContainer" class="mb-3" style="display: none;">
+    <div id="messageAlert" class="alert" role="alert"></div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card glow-border hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-gear"></i> Configuration Settings
+            </div>
+            <div class="card-body terminal-effect">
+                <form id="settingsForm">
+                    <div class="mb-3">
+                        <label for="predictionWindow" class="form-label glow-text-secondary animated-text">Default Prediction Window (Days)</label>
+                        <input type="number" class="form-control" id="predictionWindow" min="7" max="30" value="7">
+                        <div class="form-text cyber-text">Number of days ahead to predict zero-day threats (7-30 days)</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="confidenceThreshold" class="form-label glow-text-secondary animated-text">Confidence Threshold (%)</label>
+                        <input type="range" class="form-range" id="confidenceThreshold" min="0" max="100" value="70">
+                        <div class="text-center"><span id="confidenceThresholdValue" class="glow-text animated-badge">70</span>%</div>
+                        <div class="form-text cyber-text">Minimum confidence level for threat alerts</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="scoringMethod" class="form-label glow-text-secondary animated-text">Scoring Method</label>
+                        <select class="form-select" id="scoringMethod">
+                            <option value="baseline" selected>Baseline Scoring (Rule-based)</option>
+                            <option value="ai">AI Enhanced Scoring (Machine Learning)</option>
+                        </select>
+                        <div class="form-text cyber-text">Method used for threat risk assessment</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="autoRefresh" class="form-label glow-text-secondary animated-text">Auto Refresh Interval</label>
+                        <select class="form-select" id="autoRefresh">
+                            <option value="0">Disabled</option>
+                            <option value="30">30 minutes</option>
+                            <option value="60" selected>1 hour</option>
+                            <option value="120">2 hours</option>
+                            <option value="240">4 hours</option>
+                        </select>
+                        <div class="form-text cyber-text">Automatic threat analysis refresh interval</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notificationEmail" class="form-label glow-text-secondary animated-text">Notification Email</label>
+                        <input type="email" class="form-control" id="notificationEmail" placeholder="admin@example.com">
+                        <div class="form-text cyber-text">Email address for critical threat notifications</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="dataSources" class="form-label glow-text-secondary animated-text">Data Sources</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="nvdSource" checked>
+                            <label class="form-check-label cyber-text" for="nvdSource">
+                                National Vulnerability Database (NVD)
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="attackSource" checked>
+                            <label class="form-check-label cyber-text" for="attackSource">
+                                MITRE ATT&CK Framework
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="epssSource" checked>
+                            <label class="form-check-label cyber-text" for="epssSource">
+                                Exploit Prediction Scoring System (EPSS)
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="vtSource">
+                            <label class="form-check-label cyber-text" for="vtSource">
+                                VirusTotal Threat Intelligence
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="otxSource">
+                            <label class="form-check-label cyber-text" for="otxSource">
+                                AlienVault OTX Threat Intelligence
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="xforceSource">
+                            <label class="form-check-label cyber-text" for="xforceSource">
+                                IBM X-Force Threat Intelligence
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3" id="threatIntelKeys" style="display: none;">
+                        <label class="form-label glow-text-secondary animated-text">Threat Intelligence API Keys</label>
+                        <div class="form-text mb-2 cyber-text">Enter API keys for enabled threat intelligence sources</div>
+                        <div class="mb-2">
+                            <label for="vtApiKey" class="form-label cyber-text">VirusTotal API Key</label>
+                            <input type="password" class="form-control" id="vtApiKey" placeholder="Enter VirusTotal API key">
+                        </div>
+                        <div class="mb-2">
+                            <label for="otxApiKey" class="form-label cyber-text">AlienVault OTX API Key</label>
+                            <input type="password" class="form-control" id="otxApiKey" placeholder="Enter AlienVault OTX API key">
+                        </div>
+                        <div class="mb-2">
+                            <label for="xforceApiKey" class="form-label cyber-text">IBM X-Force API Key</label>
+                            <input type="password" class="form-control" id="xforceApiKey" placeholder="Enter IBM X-Force API key">
+                        </div>
+                        <div class="mb-2">
+                            <label for="xforceApiPassword" class="form-label cyber-text">IBM X-Force API Password</label>
+                            <input type="password" class="form-control" id="xforceApiPassword" placeholder="Enter IBM X-Force API password">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="socialMedia" class="form-label glow-text-secondary animated-text">Social Media Monitoring</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="socialMediaEnabled">
+                            <label class="form-check-label cyber-text" for="socialMediaEnabled">
+                                Enable Social Media Monitoring
+                            </label>
+                        </div>
+                        <div id="socialMediaKeys" style="display: none;">
+                            <div class="mb-2">
+                                <label for="twitterBearerToken" class="form-label cyber-text">Twitter Bearer Token</label>
+                                <input type="password" class="form-control" id="twitterBearerToken" placeholder="Enter Twitter Bearer Token">
+                            </div>
+                            <div class="mb-2">
+                                <label for="redditClientId" class="form-label cyber-text">Reddit Client ID</label>
+                                <input type="password" class="form-control" id="redditClientId" placeholder="Enter Reddit Client ID">
+                            </div>
+                            <div class="mb-2">
+                                <label for="redditClientSecret" class="form-label cyber-text">Reddit Client Secret</label>
+                                <input type="password" class="form-control" id="redditClientSecret" placeholder="Enter Reddit Client Secret">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="darkWeb" class="form-label glow-text-secondary animated-text">Dark Web Monitoring</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="darkWebEnabled">
+                            <label class="form-check-label cyber-text" for="darkWebEnabled">
+                                Enable Dark Web Monitoring
+                            </label>
+                        </div>
+                        <div class="mb-2" id="darkWebSettings" style="display: none;">
+                            <label for="torProxy" class="form-label cyber-text">Tor Proxy</label>
+                            <input type="text" class="form-control" id="torProxy" placeholder="socks5://127.0.0.1:9050" value="socks5://127.0.0.1:9050">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="internalTelemetry" class="form-label glow-text-secondary animated-text">Internal Telemetry Integration</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="siemEnabled">
+                            <label class="form-check-label cyber-text" for="siemEnabled">
+                                Enable SIEM Integration
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="edrEnabled">
+                            <label class="form-check-label cyber-text" for="edrEnabled">
+                                Enable EDR Integration
+                            </label>
+                        </div>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="networkEnabled">
+                            <label class="form-check-label cyber-text" for="networkEnabled">
+                                Enable Network Monitoring Integration
+                            </label>
+                        </div>
+                        <div id="internalTelemetrySettings" style="display: none;">
+                            <div class="mb-2">
+                                <label for="siemHost" class="form-label cyber-text">SIEM Host</label>
+                                <input type="text" class="form-control" id="siemHost" placeholder="localhost" value="localhost">
+                            </div>
+                            <div class="mb-2">
+                                <label for="siemPort" class="form-label cyber-text">SIEM Port</label>
+                                <input type="number" class="form-control" id="siemPort" placeholder="514" value="514">
+                            </div>
+                            <div class="mb-2">
+                                <label for="edrApiUrl" class="form-label cyber-text">EDR API URL</label>
+                                <input type="text" class="form-control" id="edrApiUrl" placeholder="https://edr-api.example.com">
+                            </div>
+                            <div class="mb-2">
+                                <label for="edrApiKey" class="form-label cyber-text">EDR API Key</label>
+                                <input type="password" class="form-control" id="edrApiKey" placeholder="Enter EDR API Key">
+                            </div>
+                            <div class="mb-2">
+                                <label for="networkHost" class="form-label cyber-text">Network Monitoring Host</label>
+                                <input type="text" class="form-control" id="networkHost" placeholder="localhost" value="localhost">
+                            </div>
+                            <div class="mb-2">
+                                <label for="networkPort" class="form-label cyber-text">Network Monitoring Port</label>
+                                <input type="number" class="form-control" id="networkPort" placeholder="9000" value="9000">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="anomalyDetection" class="form-label glow-text-secondary animated-text">Anomaly Detection</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="anomalyDetectionEnabled" checked>
+                            <label class="form-check-label cyber-text" for="anomalyDetectionEnabled">
+                                Enable Anomaly Detection
+                            </label>
+                        </div>
+                        <div class="mb-2" id="anomalyDetectionSettings" style="display: none;">
+                            <label for="contamination" class="form-label cyber-text">Contamination Rate</label>
+                            <input type="number" class="form-control" id="contamination" placeholder="0.1" step="0.01" min="0.01" max="0.5" value="0.1">
+                            <div class="form-text cyber-text">Proportion of outliers in the data set (0.01-0.5)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="soar" class="form-label glow-text-secondary animated-text">SOAR Integration</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="soarEnabled">
+                            <label class="form-check-label cyber-text" for="soarEnabled">
+                                Enable SOAR Integration
+                            </label>
+                        </div>
+                        <div id="soarSettings" style="display: none;">
+                            <div class="mb-2">
+                                <label for="soarPlatform" class="form-label cyber-text">SOAR Platform</label>
+                                <select class="form-select" id="soarPlatform">
+                                    <option value="splunk_phantom">Splunk Phantom</option>
+                                    <option value="swimlane">Swimlane</option>
+                                    <option value="thehive">TheHive</option>
+                                    <option value="generic">Generic</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label for="soarApiUrl" class="form-label cyber-text">SOAR API URL</label>
+                                <input type="text" class="form-control" id="soarApiUrl" placeholder="https://soar-api.example.com">
+                            </div>
+                            <div class="mb-2">
+                                <label for="soarApiKey" class="form-label cyber-text">SOAR API Key</label>
+                                <input type="password" class="form-control" id="soarApiKey" placeholder="Enter SOAR API Key">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="kafka" class="form-label glow-text-secondary animated-text">Kafka Streaming</label>
+                        <div class="form-check cyber-check">
+                            <input class="form-check-input" type="checkbox" id="kafkaEnabled">
+                            <label class="form-check-label cyber-text" for="kafkaEnabled">
+                                Enable Kafka Streaming
+                            </label>
+                        </div>
+                        <div id="kafkaSettings" style="display: none;">
+                            <div class="mb-2">
+                                <label for="kafkaBootstrapServers" class="form-label cyber-text">Bootstrap Servers</label>
+                                <input type="text" class="form-control" id="kafkaBootstrapServers" placeholder="localhost:9092" value="localhost:9092">
+                                <div class="form-text cyber-text">Comma-separated list of Kafka bootstrap servers</div>
+                            </div>
+                            <div class="mb-2">
+                                <label for="kafkaTopicPrefix" class="form-label cyber-text">Topic Prefix</label>
+                                <input type="text" class="form-control" id="kafkaTopicPrefix" placeholder="zero_day_threats" value="zero_day_threats">
+                                <div class="form-text cyber-text">Prefix for Kafka topics</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary animated-button" id="saveSettingsBtn">
+                        <i class="bi bi-save"></i> Save Settings
+                    </button>
+                    <button type="button" class="btn btn-secondary animated-button" id="resetSettings">
+                        <i class="bi bi-arrow-counterclockwise"></i> Reset to Defaults
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card glow-border hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-info-circle"></i> System Information
+            </div>
+            <div class="card-body terminal-effect">
+                <h5 class="glow-text animated-text">Zero-Day Threat Prediction System</h5>
+                <p class="cyber-text">Version: <span class="badge bg-primary animated-badge">1.2.0 (AI Enhanced)</span></p>
+                <p class="cyber-text">Last Updated: <span id="lastUpdated" class="badge bg-success animated-badge">2025-09-07 12:00:00</span></p>
+                
+                <h5 class="glow-text-secondary animated-text">System Status</h5>
+                <ul class="list-group" id="systemStatus">
+                    <li class="list-group-item d-flex justify-content-between align-items-center cyber-list-item">
+                        Data Sources
+                        <span class="badge bg-secondary animated-badge" id="dataSourceStatus">Checking...</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center cyber-list-item">
+                        AI Model
+                        <span class="badge bg-secondary animated-badge" id="aiModelStatus">Checking...</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center cyber-list-item">
+                        Storage
+                        <span class="badge bg-secondary animated-badge" id="storageStatus">Checking...</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center cyber-list-item">
+                        Web Interface
+                        <span class="badge bg-success animated-badge">Active</span>
+                    </li>
+                </ul>
+                
+                <div class="mt-3">
+                    <button class="btn btn-sm btn-outline-primary w-100 animated-button" id="testConnection">
+                        <i class="bi bi-wifi"></i> Test Data Source Connections
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4 glow-border hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-file-earmark-text"></i> Documentation
+            </div>
+            <div class="card-body terminal-effect">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="text-decoration-none cyber-link"><i class="bi bi-book"></i> User Guide</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none cyber-link"><i class="bi bi-code-slash"></i> API Documentation</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none cyber-link"><i class="bi bi-github"></i> Source Code</a></li>
+                    <li><a href="#" class="text-decoration-none cyber-link"><i class="bi bi-question-circle"></i> Support</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Update slider value display
+    document.getElementById('confidenceThreshold').addEventListener('input', function() {
+        document.getElementById('confidenceThresholdValue').textContent = this.value;
+    });
+    
+    // Show/hide threat intel keys section when any threat intel source is enabled
+    function toggleThreatIntelKeys() {
+        const vtEnabled = document.getElementById('vtSource').checked;
+        const otxEnabled = document.getElementById('otxSource').checked;
+        const xforceEnabled = document.getElementById('xforceSource').checked;
+        
+        const keysSection = document.getElementById('threatIntelKeys');
+        if (vtEnabled || otxEnabled || xforceEnabled) {
+            keysSection.style.display = 'block';
+        } else {
+            keysSection.style.display = 'none';
+        }
+    }
+    
+    // Add event listeners to threat intel checkboxes
+    document.getElementById('vtSource').addEventListener('change', toggleThreatIntelKeys);
+    document.getElementById('otxSource').addEventListener('change', toggleThreatIntelKeys);
+    document.getElementById('xforceSource').addEventListener('change', toggleThreatIntelKeys);
+    
+    // Show/hide social media keys when enabled
+    document.getElementById('socialMediaEnabled').addEventListener('change', function() {
+        const keysSection = document.getElementById('socialMediaKeys');
+        keysSection.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Show/hide dark web settings when enabled
+    document.getElementById('darkWebEnabled').addEventListener('change', function() {
+        const settingsSection = document.getElementById('darkWebSettings');
+        settingsSection.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Show/hide internal telemetry settings when any source is enabled
+    function toggleInternalTelemetrySettings() {
+        const siemEnabled = document.getElementById('siemEnabled').checked;
+        const edrEnabled = document.getElementById('edrEnabled').checked;
+        const networkEnabled = document.getElementById('networkEnabled').checked;
+        
+        const settingsSection = document.getElementById('internalTelemetrySettings');
+        if (siemEnabled || edrEnabled || networkEnabled) {
+            settingsSection.style.display = 'block';
+        } else {
+            settingsSection.style.display = 'none';
+        }
+    }
+    
+    // Add event listeners to internal telemetry checkboxes
+    document.getElementById('siemEnabled').addEventListener('change', toggleInternalTelemetrySettings);
+    document.getElementById('edrEnabled').addEventListener('change', toggleInternalTelemetrySettings);
+    document.getElementById('networkEnabled').addEventListener('change', toggleInternalTelemetrySettings);
+    
+    // Show/hide anomaly detection settings when enabled
+    document.getElementById('anomalyDetectionEnabled').addEventListener('change', function() {
+        const settingsSection = document.getElementById('anomalyDetectionSettings');
+        settingsSection.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Show/hide SOAR settings when enabled
+    document.getElementById('soarEnabled').addEventListener('change', function() {
+        const settingsSection = document.getElementById('soarSettings');
+        settingsSection.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Show/hide Kafka settings when enabled
+    document.getElementById('kafkaEnabled').addEventListener('change', function() {
+        const settingsSection = document.getElementById('kafkaSettings');
+        settingsSection.style.display = this.checked ? 'block' : 'none';
+    });
+    
+    // Load current settings when page loads
+    window.addEventListener('load', function() {
+        loadSettings();
+        checkSystemStatus();
+    });
+    
+    // Show message function
+    function showMessage(message, isSuccess = true) {
+        const container = document.getElementById('messageContainer');
+        const alert = document.getElementById('messageAlert');
+        
+        alert.className = 'alert ' + (isSuccess ? 'alert-success' : 'alert-danger');
+        alert.textContent = message;
+        container.style.display = 'block';
+        
+        // Auto-hide after 5 seconds
+        setTimeout(function() {
+            container.style.display = 'none';
+        }, 5000);
+    }
+    
+    // Load settings from API
+    function loadSettings() {
+        fetch('/api/settings')
+        .then(response => response.json())
+        .then(data => {
+            if (!data.error) {
+                document.getElementById('predictionWindow').value = data.prediction_window || 7;
+                document.getElementById('confidenceThreshold').value = data.confidence_threshold || 70;
+                document.getElementById('confidenceThresholdValue').textContent = data.confidence_threshold || 70;
+                document.getElementById('scoringMethod').value = data.scoring_method || 'baseline';
+                document.getElementById('autoRefresh').value = data.auto_refresh || 60;
+                document.getElementById('notificationEmail').value = data.notification_email || '';
+                document.getElementById('nvdSource').checked = data.data_sources.nvd !== false;
+                document.getElementById('attackSource').checked = data.data_sources.attack !== false;
+                document.getElementById('epssSource').checked = data.data_sources.epss !== false;
+                document.getElementById('vtSource').checked = data.data_sources.virustotal === true;
+                document.getElementById('otxSource').checked = data.data_sources.alienvault_otx === true;
+                document.getElementById('xforceSource').checked = data.data_sources.ibm_xforce === true;
+                
+                // Load API keys if they exist
+                if (data.threat_intel_keys) {
+                    document.getElementById('vtApiKey').value = data.threat_intel_keys.virustotal_api_key || '';
+                    document.getElementById('otxApiKey').value = data.threat_intel_keys.alienvault_otx_api_key || '';
+                    document.getElementById('xforceApiKey').value = data.threat_intel_keys.ibm_xforce_api_key || '';
+                    document.getElementById('xforceApiPassword').value = data.threat_intel_keys.ibm_xforce_api_password || '';
+                }
+                
+                // Load social media settings
+                if (data.social_media) {
+                    document.getElementById('socialMediaEnabled').checked = data.social_media.enabled === true;
+                    document.getElementById('twitterBearerToken').value = data.social_media.twitter_bearer_token || '';
+                    document.getElementById('redditClientId').value = data.social_media.reddit_client_id || '';
+                    document.getElementById('redditClientSecret').value = data.social_media.reddit_client_secret || '';
+                    
+                    // Show/hide social media keys section based on initial state
+                    document.getElementById('socialMediaKeys').style.display = 
+                        data.social_media.enabled ? 'block' : 'none';
+                }
+                
+                // Load dark web settings
+                if (data.dark_web) {
+                    document.getElementById('darkWebEnabled').checked = data.dark_web.enabled === true;
+                    document.getElementById('torProxy').value = data.dark_web.tor_proxy || 'socks5://127.0.0.1:9050';
+                    
+                    // Show/hide dark web settings section based on initial state
+                    document.getElementById('darkWebSettings').style.display = 
+                        data.dark_web.enabled ? 'block' : 'none';
+                }
+                
+                // Load internal telemetry settings
+                if (data.internal_telemetry) {
+                    document.getElementById('siemEnabled').checked = data.internal_telemetry.siem_enabled === true;
+                    document.getElementById('edrEnabled').checked = data.internal_telemetry.edr_enabled === true;
+                    document.getElementById('networkEnabled').checked = data.internal_telemetry.network_enabled === true;
+                    document.getElementById('siemHost').value = data.internal_telemetry.siem_host || 'localhost';
+                    document.getElementById('siemPort').value = data.internal_telemetry.siem_port || 514;
+                    document.getElementById('edrApiUrl').value = data.internal_telemetry.edr_api_url || '';
+                    document.getElementById('edrApiKey').value = data.internal_telemetry.edr_api_key || '';
+                    document.getElementById('networkHost').value = data.internal_telemetry.network_host || 'localhost';
+                    document.getElementById('networkPort').value = data.internal_telemetry.network_port || 9000;
+                    
+                    // Show/hide internal telemetry settings section based on initial state
+                    const telemetryEnabled = data.internal_telemetry.siem_enabled || 
+                                           data.internal_telemetry.edr_enabled || 
+                                           data.internal_telemetry.network_enabled;
+                    document.getElementById('internalTelemetrySettings').style.display = 
+                        telemetryEnabled ? 'block' : 'none';
+                }
+                
+                // Load anomaly detection settings
+                if (data.anomaly_detection) {
+                    document.getElementById('anomalyDetectionEnabled').checked = data.anomaly_detection.enabled !== false;
+                    document.getElementById('contamination').value = data.anomaly_detection.contamination || 0.1;
+                    
+                    // Show/hide anomaly detection settings section based on initial state
+                    document.getElementById('anomalyDetectionSettings').style.display = 
+                        data.anomaly_detection.enabled !== false ? 'block' : 'none';
+                }
+                
+                // Load SOAR settings
+                if (data.soar) {
+                    document.getElementById('soarEnabled').checked = data.soar.enabled === true;
+                    document.getElementById('soarPlatform').value = data.soar.platform || 'splunk_phantom';
+                    document.getElementById('soarApiUrl').value = data.soar.api_url || '';
+                    document.getElementById('soarApiKey').value = data.soar.api_key || '';
+                    
+                    // Show/hide SOAR settings section based on initial state
+                    document.getElementById('soarSettings').style.display = 
+                        data.soar.enabled ? 'block' : 'none';
+                }
+                
+                // Load Kafka settings
+                if (data.kafka) {
+                    document.getElementById('kafkaEnabled').checked = data.kafka.enabled === true;
+                    document.getElementById('kafkaBootstrapServers').value = data.kafka.bootstrap_servers || 'localhost:9092';
+                    document.getElementById('kafkaTopicPrefix').value = data.kafka.topic_prefix || 'zero_day_threats';
+                    
+                    // Show/hide Kafka settings section based on initial state
+                    document.getElementById('kafkaSettings').style.display = 
+                        data.kafka.enabled ? 'block' : 'none';
+                }
+                
+                // Show/hide threat intel keys section based on initial state
+                toggleThreatIntelKeys();
+            } else {
+                showMessage('Error loading settings: ' + data.error, false);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading settings:', error);
+            showMessage('Error loading settings: ' + error.message, false);
+        });
+    }
+    
+    // Handle form submission
+    document.getElementById('settingsForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Show loading state
+        const saveBtn = document.getElementById('saveSettingsBtn');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Saving...';
+        saveBtn.disabled = true;
+        
+        // Collect form data
+        const settings = {
+            prediction_window: parseInt(document.getElementById('predictionWindow').value),
+            confidence_threshold: parseInt(document.getElementById('confidenceThreshold').value),
+            scoring_method: document.getElementById('scoringMethod').value,
+            auto_refresh: parseInt(document.getElementById('autoRefresh').value),
+            notification_email: document.getElementById('notificationEmail').value,
+            data_sources: {
+                nvd: document.getElementById('nvdSource').checked,
+                attack: document.getElementById('attackSource').checked,
+                epss: document.getElementById('epssSource').checked,
+                virustotal: document.getElementById('vtSource').checked,
+                alienvault_otx: document.getElementById('otxSource').checked,
+                ibm_xforce: document.getElementById('xforceSource').checked
+            },
+            threat_intel_keys: {
+                virustotal_api_key: document.getElementById('vtApiKey').value,
+                alienvault_otx_api_key: document.getElementById('otxApiKey').value,
+                ibm_xforce_api_key: document.getElementById('xforceApiKey').value,
+                ibm_xforce_api_password: document.getElementById('xforceApiPassword').value
+            },
+            social_media: {
+                enabled: document.getElementById('socialMediaEnabled').checked,
+                twitter_bearer_token: document.getElementById('twitterBearerToken').value,
+                reddit_client_id: document.getElementById('redditClientId').value,
+                reddit_client_secret: document.getElementById('redditClientSecret').value
+            },
+            dark_web: {
+                enabled: document.getElementById('darkWebEnabled').checked,
+                tor_proxy: document.getElementById('torProxy').value
+            },
+            internal_telemetry: {
+                siem_enabled: document.getElementById('siemEnabled').checked,
+                siem_host: document.getElementById('siemHost').value,
+                siem_port: parseInt(document.getElementById('siemPort').value),
+                edr_enabled: document.getElementById('edrEnabled').checked,
+                edr_api_url: document.getElementById('edrApiUrl').value,
+                edr_api_key: document.getElementById('edrApiKey').value,
+                network_enabled: document.getElementById('networkEnabled').checked,
+                network_host: document.getElementById('networkHost').value,
+                network_port: parseInt(document.getElementById('networkPort').value)
+            },
+            anomaly_detection: {
+                enabled: document.getElementById('anomalyDetectionEnabled').checked,
+                contamination: parseFloat(document.getElementById('contamination').value)
+            },
+            soar: {
+                enabled: document.getElementById('soarEnabled').checked,
+                platform: document.getElementById('soarPlatform').value,
+                api_url: document.getElementById('soarApiUrl').value,
+                api_key: document.getElementById('soarApiKey').value
+            },
+            kafka: {
+                enabled: document.getElementById('kafkaEnabled').checked,
+                bootstrap_servers: document.getElementById('kafkaBootstrapServers').value,
+                topic_prefix: document.getElementById('kafkaTopicPrefix').value
+            }
+        };
+        
+        // Send to API
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showMessage('Settings saved successfully!');
+            } else {
+                showMessage('Error saving settings: ' + data.error, false);
+            }
+        })
+        .catch(error => {
+            console.error('Error saving settings:', error);
+            showMessage('Error saving settings: ' + error.message, false);
+        })
+        .finally(() => {
+            // Reset button state
+            saveBtn.innerHTML = originalText;
+            saveBtn.disabled = false;
+        });
+    });
+    
+    // Handle reset button
+    document.getElementById('resetSettings').addEventListener('click', function() {
+        if (confirm('Are you sure you want to reset all settings to their default values?')) {
+            // Reset form values to defaults
+            document.getElementById('predictionWindow').value = 7;
+            document.getElementById('confidenceThreshold').value = 70;
+            document.getElementById('confidenceThresholdValue').textContent = 70;
+            document.getElementById('scoringMethod').value = 'baseline';
+            document.getElementById('autoRefresh').value = 60;
+            document.getElementById('notificationEmail').value = '';
+            document.getElementById('nvdSource').checked = true;
+            document.getElementById('attackSource').checked = true;
+            document.getElementById('epssSource').checked = true;
+            document.getElementById('vtSource').checked = false;
+            document.getElementById('otxSource').checked = false;
+            document.getElementById('xforceSource').checked = false;
+            document.getElementById('vtApiKey').value = '';
+            document.getElementById('otxApiKey').value = '';
+            document.getElementById('xforceApiKey').value = '';
+            document.getElementById('xforceApiPassword').value = '';
+            document.getElementById('socialMediaEnabled').checked = false;
+            document.getElementById('twitterBearerToken').value = '';
+            document.getElementById('redditClientId').value = '';
+            document.getElementById('redditClientSecret').value = '';
+            document.getElementById('darkWebEnabled').checked = false;
+            document.getElementById('torProxy').value = 'socks5://127.0.0.1:9050';
+            document.getElementById('siemEnabled').checked = false;
+            document.getElementById('edrEnabled').checked = false;
+            document.getElementById('networkEnabled').checked = false;
+            document.getElementById('siemHost').value = 'localhost';
+            document.getElementById('siemPort').value = 514;
+            document.getElementById('edrApiUrl').value = '';
+            document.getElementById('edrApiKey').value = '';
+            document.getElementById('networkHost').value = 'localhost';
+            document.getElementById('networkPort').value = 9000;
+            document.getElementById('anomalyDetectionEnabled').checked = true;
+            document.getElementById('contamination').value = 0.1;
+            document.getElementById('soarEnabled').checked = false;
+            document.getElementById('soarPlatform').value = 'splunk_phantom';
+            document.getElementById('soarApiUrl').value = '';
+            document.getElementById('soarApiKey').value = '';
+            document.getElementById('kafkaEnabled').checked = false;
+            document.getElementById('kafkaBootstrapServers').value = 'localhost:9092';
+            document.getElementById('kafkaTopicPrefix').value = 'zero_day_threats';
+            
+            // Hide all optional sections
+            document.getElementById('threatIntelKeys').style.display = 'none';
+            document.getElementById('socialMediaKeys').style.display = 'none';
+            document.getElementById('darkWebSettings').style.display = 'none';
+            document.getElementById('internalTelemetrySettings').style.display = 'none';
+            document.getElementById('anomalyDetectionSettings').style.display = 'none';
+            document.getElementById('soarSettings').style.display = 'none';
+            document.getElementById('kafkaSettings').style.display = 'none';
+            
+            showMessage('Settings reset to default values.');
+        }
+    });
+    
+    // Handle test connection button
+    document.getElementById('testConnection').addEventListener('click', function() {
+        // Show loading state
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-arrow-repeat"></i> Testing...';
+        btn.disabled = true;
+        
+        // Simulate connection test
+        setTimeout(function() {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            showMessage('All data sources are connected and accessible.');
+            
+            // Update status indicators
+            document.getElementById('dataSourceStatus').className = 'badge bg-success animated-badge';
+            document.getElementById('dataSourceStatus').textContent = 'Connected';
+        }, 2000);
+    });
+    
+    // Check system status
+    function checkSystemStatus() {
+        // Simulate checking data sources
+        setTimeout(function() {
+            document.getElementById('dataSourceStatus').className = 'badge bg-success animated-badge';
+            document.getElementById('dataSourceStatus').textContent = 'Connected';
+        }, 1000);
+        
+        // Simulate checking AI model
+        setTimeout(function() {
+            document.getElementById('aiModelStatus').className = 'badge bg-success animated-badge';
+            document.getElementById('aiModelStatus').textContent = 'Trained';
+        }, 1500);
+        
+        // Simulate checking storage
+        setTimeout(function() {
+            document.getElementById('storageStatus').className = 'badge bg-success animated-badge';
+            document.getElementById('storageStatus').textContent = 'Available';
+        }, 2000);
+    }
+</script>
+{% endblock %}

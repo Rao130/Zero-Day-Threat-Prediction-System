@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Zero-Day Threat Prediction System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8 text-center">
+        <div class="card glow-border hologram-card">
+            <div class="card-body terminal-effect">
+                <h1 class="display-4 glow-text animated-text">Zero-Day Threat Prediction</h1>
+                <p class="lead cyber-text">Advanced cybersecurity platform for predicting and mitigating zero-day threats</p>
+                <hr class="my-4 cyber-hr">
+                <p class="cyber-text">Our system leverages machine learning algorithms and threat intelligence to predict which assets in your enterprise are at highest risk of zero-day exploitation.</p>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card stat-card scanlines hologram-card animated-card">
+                            <div class="card-body terminal-effect">
+                                <i class="bi bi-lightning-charge-fill text-primary animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="card-title mt-2 glow-text animated-text">Real-time Analysis</h5>
+                                <p class="card-text cyber-text">Continuous monitoring and analysis of threat intelligence feeds</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card stat-card scanlines hologram-card animated-card">
+                            <div class="card-body terminal-effect">
+                                <i class="bi bi-shield-lock-fill text-success animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="card-title mt-2 glow-text animated-text">Predictive Scoring</h5>
+                                <p class="card-text cyber-text">Risk scores based on multiple threat factors and asset criticality</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card stat-card scanlines hologram-card animated-card">
+                            <div class="card-body terminal-effect">
+                                <i class="bi bi-list-check text-warning animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="card-title mt-2 glow-text animated-text">Actionable Insights</h5>
+                                <p class="card-text cyber-text">Detailed recommendations for mitigation and remediation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="/dashboard" class="btn btn-primary btn-lg animated-button">
+                        <i class="bi bi-speedometer2"></i> Run Analysis
+                    </a>
+                    <a href="/streaming" class="btn btn-success btn-lg ms-2 animated-button">
+                        <i class="bi bi-broadcast"></i> Live Streaming
+                    </a>
+                    <button id="runAnalysisHome" class="btn btn-secondary btn-lg ms-2 animated-button">
+                        <i class="bi bi-play-circle"></i> Quick Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="card glow-border hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-info-circle"></i> How It Works
+            </div>
+            <div class="card-body terminal-effect">
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 stat-card scanlines hologram-card animated-card">
+                            <div class="terminal-effect">
+                                <i class="bi bi-database-fill text-primary animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="mt-2 glow-text animated-text">Data Ingestion</h5>
+                                <p class="cyber-text">Collect threat intelligence from NVD, MITRE ATT&CK, and EPSS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 stat-card scanlines hologram-card animated-card">
+                            <div class="terminal-effect">
+                                <i class="bi bi-calculator-fill text-success animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="mt-2 glow-text animated-text">Feature Engineering</h5>
+                                <p class="cyber-text">Process and extract relevant features for risk assessment</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 stat-card scanlines hologram-card animated-card">
+                            <div class="terminal-effect">
+                                <i class="bi bi-graph-up-arrow text-warning animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="mt-2 glow-text animated-text">Risk Scoring</h5>
+                                <p class="cyber-text">Apply machine learning models to calculate risk scores</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="p-3 stat-card scanlines hologram-card animated-card">
+                            <div class="terminal-effect">
+                                <i class="bi bi-bell-fill text-danger animated-icon" style="font-size: 2rem;"></i>
+                                <h5 class="mt-2 glow-text animated-text">Alerting</h5>
+                                <p class="cyber-text">Generate alerts and recommendations for high-risk assets</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Run analysis button on home page
+    document.getElementById('runAnalysisHome').addEventListener('click', function() {
+        // Show loading state
+        this.innerHTML = '<i class="bi bi-arrow-repeat"></i> Running Analysis...';
+        this.disabled = true;
+        
+        // Send request to backend
+        fetch('/run_analysis', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'days_ahead=7'
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                // Redirect to dashboard
+                window.location.href = '/dashboard';
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error running analysis:', error);
+            alert('Error running analysis: ' + error.message);
+        })
+        .finally(() => {
+            // Reset button
+            this.innerHTML = '<i class="bi bi-play-circle"></i> Quick Analysis';
+            this.disabled = false;
+        });
+    });
+</script>
+{% endblock %}

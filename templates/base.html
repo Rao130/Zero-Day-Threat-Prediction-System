@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Zero-Day Threat Prediction System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --hacker-bg: #0a0a0a;
+            --hacker-text: #00cc00;
+            --hacker-text-secondary: #009900;
+            --hacker-border: #006600;
+            --hacker-accent: #00ff00;
+            --hacker-danger: #ff3300;
+            --hacker-warning: #ff9900;
+            --hacker-info: #0099cc;
+            --hacker-dark: #001a00;
+        }
+        
+        body {
+            background-color: var(--hacker-bg);
+            color: var(--hacker-text);
+            font-family: 'Courier New', monospace;
+            position: relative;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 50, 0, 0.1) 0%, transparent 1%),
+                radial-gradient(circle at 90% 80%, rgba(0, 50, 0, 0.1) 0%, transparent 1%);
+        }
+        
+        /* Terminal-like scanlines effect */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.15),
+                    rgba(0, 0, 0, 0.15) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Glowing text effect */
+        .glow-text {
+            color: var(--hacker-accent);
+            text-shadow: 0 0 5px var(--hacker-text), 0 0 10px var(--hacker-text);
+            animation: text-glow 3s ease-in-out infinite alternate;
+        }
+        
+        .glow-text-secondary {
+            color: var(--hacker-text-secondary);
+            text-shadow: 0 0 3px var(--hacker-text-secondary);
+            animation: text-glow-secondary 4s ease-in-out infinite alternate;
+        }
+        
+        /* Navbar styling - retro terminal look */
+        .navbar {
+            background-color: rgba(0, 15, 0, 0.9);
+            border-bottom: 1px solid var(--hacker-border);
+            box-shadow: 0 0 5px var(--hacker-border);
+            backdrop-filter: blur(2px);
+            font-family: 'Courier New', monospace;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--hacker-accent) !important;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            padding-left: 20px;
+        }
+        
+        .navbar-brand::before {
+            content: ">";
+            position: absolute;
+            left: 0;
+            color: var(--hacker-danger);
+        }
+        
+        .nav-link {
+            color: var(--hacker-text) !important;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            position: relative;
+            padding-left: 15px;
+        }
+        
+        .nav-link::before {
+            content: "-";
+            position: absolute;
+            left: 0;
+            color: var(--hacker-text-secondary);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            opacity: 1;
+        }
+        
+        .nav-link:hover {
+            color: var(--hacker-accent) !important;
+            text-shadow: 0 0 5px var(--hacker-text);
+        }
+        
+        .nav-link.active {
+            color: var(--hacker-accent) !important;
+            text-shadow: 0 0 5px var(--hacker-text);
+        }
+        
+        /* Main content styling */
+        .main-content {
+            padding: 20px;
+        }
+        
+        /* Card styling with retro hacker theme */
+        .card {
+            background: rgba(0, 10, 0, 0.7);
+            border: 1px solid var(--hacker-border);
+            box-shadow: 0 0 5px rgba(0, 100, 0, 0.3);
+            border-radius: 0;
+            margin-bottom: 20px;
+            backdrop-filter: blur(2px);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 1px solid transparent;
+            pointer-events: none;
+            transition: border-color 0.3s ease;
+        }
+        
+        .card:hover::before {
+            border-color: var(--hacker-text-secondary);
+        }
+        
+        .card:hover {
+            box-shadow: 0 0 10px rgba(0, 150, 0, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            background: rgba(0, 20, 0, 0.8);
+            border-bottom: 1px solid var(--hacker-border);
+            font-weight: bold;
+            color: var(--hacker-accent);
+            border-radius: 0 !important;
+            padding: 10px 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        /* Risk level styling */
+        .risk-critical {
+            border-left: 3px solid var(--hacker-danger);
+            background: rgba(255, 50, 0, 0.05);
+        }
+        
+        .risk-high {
+            border-left: 3px solid var(--hacker-warning);
+            background: rgba(255, 150, 0, 0.05);
+        }
+        
+        .risk-medium {
+            border-left: 3px solid var(--hacker-text-secondary);
+            background: rgba(0, 150, 0, 0.05);
+        }
+        
+        .risk-low {
+            border-left: 3px solid var(--hacker-text);
+            background: rgba(0, 200, 0, 0.05);
+        }
+        
+        /* Badge styling */
+        .score-badge {
+            font-size: 0.8em;
+            padding: 3px 8px;
+            border-radius: 0;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: rgba(0, 20, 0, 0.8);
+            border: 1px solid var(--hacker-border);
+        }
+        
+        .critical-badge {
+            background-color: var(--hacker-danger);
+            color: white;
+            border: 1px solid var(--hacker-danger);
+        }
+        
+        .high-badge {
+            background-color: var(--hacker-warning);
+            color: black;
+            border: 1px solid var(--hacker-warning);
+        }
+        
+        .medium-badge {
+            background-color: var(--hacker-text-secondary);
+            color: white;
+            border: 1px solid var(--hacker-text-secondary);
+        }
+        
+        .low-badge {
+            background-color: var(--hacker-text);
+            color: black;
+            border: 1px solid var(--hacker-text);
+        }
+        
+        /* Feature importance bar */
+        .feature-importance {
+            height: 8px;
+            border-radius: 0;
+            margin-top: 5px;
+            background: linear-gradient(90deg, var(--hacker-dark), var(--hacker-text));
+        }
+        
+        /* Footer styling */
+        .footer {
+            background-color: rgba(0, 15, 0, 0.9);
+            color: var(--hacker-text);
+            padding: 20px 0;
+            margin-top: 40px;
+            border-top: 1px solid var(--hacker-border);
+            box-shadow: 0 0 5px var(--hacker-border);
+            font-size: 0.8rem;
+        }
+        
+        /* Stat cards with hacker theme */
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 10, 0, 0.7);
+            border: 1px solid var(--hacker-border);
+            border-radius: 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0, 100, 0, 0.3);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+            color: var(--hacker-accent);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--hacker-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Buttons with hacker styling */
+        .btn {
+            border-radius: 0;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+            background: rgba(0, 20, 0, 0.7);
+            color: var(--hacker-text);
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 5px var(--hacker-text);
+        }
+        
+        .btn::before {
+            content: "[";
+            position: absolute;
+            left: 5px;
+            color: var(--hacker-text-secondary);
+        }
+        
+        .btn::after {
+            content: "]";
+            position: absolute;
+            right: 5px;
+            color: var(--hacker-text-secondary);
+        }
+        
+        .btn-primary {
+            background-color: rgba(0, 30, 0, 0.8);
+            border: 1px solid var(--hacker-text);
+            color: var(--hacker-accent);
+        }
+        
+        .btn-primary:hover {
+            background-color: rgba(0, 50, 0, 0.9);
+            border: 1px solid var(--hacker-accent);
+            color: var(--hacker-accent);
+            box-shadow: 0 0 8px var(--hacker-text);
+        }
+        
+        .btn-success {
+            background-color: rgba(0, 30, 0, 0.8);
+            border: 1px solid var(--hacker-text);
+            color: var(--hacker-text);
+        }
+        
+        .btn-success:hover {
+            background-color: rgba(0, 50, 0, 0.9);
+            border: 1px solid var(--hacker-accent);
+            color: var(--hacker-accent);
+            box-shadow: 0 0 8px var(--hacker-text);
+        }
+        
+        /* Form elements */
+        .form-control, .form-select {
+            background-color: rgba(0, 15, 0, 0.7);
+            border: 1px solid var(--hacker-border);
+            color: var(--hacker-text);
+            border-radius: 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(0, 25, 0, 0.7);
+            border-color: var(--hacker-text);
+            box-shadow: 0 0 0 0.25rem rgba(0, 100, 0, 0.25);
+            color: var(--hacker-text);
+        }
+        
+        .form-label {
+            color: var(--hacker-text-secondary);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        
+        .form-check-input {
+            background-color: rgba(0, 15, 0, 0.7);
+            border: 1px solid var(--hacker-border);
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--hacker-text);
+            border-color: var(--hacker-text);
+        }
+        
+        /* Tables */
+        .table {
+            color: var(--hacker-text);
+            font-size: 0.9rem;
+        }
+        
+        .table th {
+            color: var(--hacker-accent);
+            border-bottom: 1px solid var(--hacker-border);
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+        
+        .table td {
+            border-top: 1px solid rgba(0, 100, 0, 0.1);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 50, 0, 0.2);
+        }
+        
+        /* Badges */
+        .badge {
+            border-radius: 0;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: rgba(0, 20, 0, 0.8);
+            border: 1px solid var(--hacker-border);
+        }
+        
+        .badge.bg-danger {
+            background-color: var(--hacker-danger) !important;
+            border: 1px solid var(--hacker-danger);
+        }
+        
+        .badge.bg-warning {
+            background-color: var(--hacker-warning) !important;
+            color: black;
+            border: 1px solid var(--hacker-warning);
+        }
+        
+        .badge.bg-primary {
+            background-color: var(--hacker-text) !important;
+            color: black;
+            border: 1px solid var(--hacker-text);
+        }
+        
+        .badge.bg-success {
+            background-color: var(--hacker-text-secondary) !important;
+            color: white;
+            border: 1px solid var(--hacker-text-secondary);
+        }
+        
+        /* Modal styling */
+        .modal-content {
+            background-color: rgba(0, 15, 0, 0.95);
+            border: 1px solid var(--hacker-border);
+            color: var(--hacker-text);
+            border-radius: 0;
+        }
+        
+        .modal-header {
+            border-bottom: 1px solid var(--hacker-border);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .modal-footer {
+            border-top: 1px solid var(--hacker-border);
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--hacker-bg);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--hacker-text);
+            border-radius: 0;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--hacker-accent);
+        }
+        
+        /* Blinking cursor effect */
+        .blink {
+            animation: blink 1s infinite;
+        }
+        
+        /* Terminal-like input effect */
+        .terminal-input {
+            position: relative;
+        }
+        
+        .terminal-input::before {
+            content: "$ ";
+            color: var(--hacker-danger);
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .terminal-input input {
+            padding-left: 25px;
+        }
+        
+        /* Glowing border effect */
+        .glow-border {
+            border: 1px solid var(--hacker-text);
+            box-shadow: 0 0 5px var(--hacker-text);
+        }
+        
+        /* Animated scanlines effect */
+        .scanlines {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scanlines::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 0, 0, 0.15),
+                    rgba(0, 0, 0, 0.15) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+            pointer-events: none;
+            animation: scan 0.15s linear infinite;
+        }
+        
+        /* Retro terminal effect */
+        .terminal-effect {
+            position: relative;
+            background: rgba(0, 10, 0, 0.7);
+            border: 1px solid var(--hacker-border);
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+        }
+        
+        .terminal-effect::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(
+                    rgba(0, 30, 0, 0.1) 50%,
+                    transparent 50%
+                );
+            background-size: 100% 4px;
+            pointer-events: none;
+            animation: terminal-scan 0.2s linear infinite;
+        }
+        
+        /* Hacker grid background */
+        .hacker-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 50, 0, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 50, 0, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            z-index: -2;
+        }
+        
+        /* Cyber text effect */
+        .cyber-text {
+            color: var(--hacker-text);
+            line-height: 1.6;
+        }
+        
+        .cyber-header {
+            background: rgba(0, 20, 0, 0.8);
+            border-bottom: 1px solid var(--hacker-border);
+            color: var(--hacker-accent);
+            padding: 10px 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+        
+        .cyber-list-item {
+            background: rgba(0, 10, 0, 0.3);
+            border-bottom: 1px solid rgba(0, 50, 0, 0.1);
+        }
+        
+        .cyber-check .form-check-label {
+            color: var(--hacker-text);
+        }
+        
+        .cyber-hr {
+            border-top: 1px solid var(--hacker-border);
+        }
+        
+        /* Animated elements */
+        .animated-text {
+            animation: text-pulse 3s ease-in-out infinite;
+        }
+        
+        .animated-badge {
+            animation: badge-pulse 2s ease-in-out infinite;
+        }
+        
+        .animated-card {
+            transition: all 0.3s ease;
+        }
+        
+        .animated-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 100, 0, 0.4);
+        }
+        
+        .animated-button {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .animated-button::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 20%;
+            height: 200%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+            transition: all 0.8s;
+        }
+        
+        .animated-button:hover::after {
+            left: 120%;
+        }
+        
+        .animated-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .animated-icon:hover {
+            transform: scale(1.2);
+            text-shadow: 0 0 5px var(--hacker-text);
+        }
+        
+        /* Hologram card effect */
+        .hologram-card {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hologram-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(0, 200, 0, 0.2),
+                transparent
+            );
+            transition: 0.5s;
+        }
+        
+        .hologram-card:hover::before {
+            left: 100%;
+        }
+        
+        /* Animations */
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(2px); }
+        }
+        
+        @keyframes terminal-scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 4px; }
+        }
+        
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        
+        @keyframes text-glow {
+            0% { text-shadow: 0 0 2px var(--hacker-text), 0 0 5px var(--hacker-text); }
+            100% { text-shadow: 0 0 5px var(--hacker-text), 0 0 10px var(--hacker-text), 0 0 15px var(--hacker-text); }
+        }
+        
+        @keyframes text-glow-secondary {
+            0% { text-shadow: 0 0 1px var(--hacker-text-secondary); }
+            100% { text-shadow: 0 0 3px var(--hacker-text-secondary), 0 0 6px var(--hacker-text-secondary); }
+        }
+        
+        @keyframes text-pulse {
+            0% { color: var(--hacker-text); }
+            50% { color: var(--hacker-accent); }
+            100% { color: var(--hacker-text); }
+        }
+        
+        @keyframes badge-pulse {
+            0% { box-shadow: 0 0 2px var(--hacker-text); }
+            50% { box-shadow: 0 0 5px var(--hacker-text); }
+            100% { box-shadow: 0 0 2px var(--hacker-text); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hacker grid background -->
+    <div class="hacker-grid"></div>
+    
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand glow-text" href="/">
+                <i class="bi bi-terminal"></i> ZERO-DAY THREAT PREDICTION
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="bi bi-speedometer2"></i> DASHBOARD</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/streaming"><i class="bi bi-broadcast"></i> LIVE STREAMING</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/settings"><i class="bi bi-gear"></i> SETTINGS</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about"><i class="bi bi-info-circle"></i> ABOUT</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Main Content -->
+            <main class="col-md-12 ms-sm-auto main-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="glow-text">ZERO-DAY THREAT PREDICTION SYSTEM</h5>
+                    <p>Advanced cybersecurity threat intelligence platform</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p>&copy; 2025 CYBERSECURITY SOLUTIONS. ALL RIGHTS RESERVED.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Ensure Chart.js is loaded before any charts are created
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js library failed to load');
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

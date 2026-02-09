@@ -1,0 +1,96 @@
+# Default Configuration for Zero-Day Threat Prediction System
+
+data_sources:
+  nvd:
+    api_url: "https://services.nvd.nist.gov/rest/json/cves/2.0"
+    api_key: ""
+    update_frequency_hours: 24
+  attack:
+    data_url: "https://raw.githubusercontent.com/mitre/cti/master/enterprise-attack/enterprise-attack.json"
+    update_frequency_hours: 168  # Weekly
+  epss:
+    data_url: "https://epss.cyentia.com/epss_scores-current.csv"
+    update_frequency_hours: 24
+  virustotal:
+    enabled: false
+    api_key: ""
+    update_frequency_hours: 1
+  alienvault_otx:
+    enabled: false
+    api_key: ""
+    update_frequency_hours: 6
+  ibm_xforce:
+    enabled: false
+    api_key: ""
+    api_password: ""
+    update_frequency_hours: 6
+
+social_media:
+  enabled: false
+  twitter:
+    bearer_token: ""
+  reddit:
+    client_id: ""
+    client_secret: ""
+  forums:
+    enabled: false
+
+dark_web:
+  enabled: false
+  tor_proxy: "socks5://127.0.0.1:9050"
+  monitored_sites:
+    - "http://exploitsearch.net"
+    - "http://0day.today"
+    - "http://cxsecurity.com"
+
+internal_telemetry:
+  siem:
+    enabled: false
+    host: "localhost"
+    port: 514
+  edr:
+    enabled: false
+    api_url: ""
+    api_key: ""
+  network:
+    enabled: false
+    host: "localhost"
+    port: 9000
+
+anomaly_detection:
+  enabled: true
+  contamination: 0.1
+  n_estimators: 100
+  max_samples: "auto"
+  training_interval_hours: 24
+
+soar:
+  enabled: false
+  platform: "splunk_phantom"
+  api_url: ""
+  api_key: ""
+  verify_ssl: true
+
+storage:
+  lakehouse_path: "data/lakehouse"
+  temp_path: "data/temp"
+
+scoring:
+  model_path: "models/baseline_model.pkl"
+  feature_weights:
+    epss_score: 0.3
+    days_since_publication: 0.2
+    attack_complexity: 0.15
+    asset_criticality: 0.15
+    patch_availability: 0.1
+    exploit_availability: 0.1
+
+output:
+  reports_path: "reports"
+  log_level: "INFO"
+
+kafka:
+  enabled: false
+  bootstrap_servers: "localhost:9092"
+  topic_prefix: "zero_day_threats"
+  security_protocol: "PLAINTEXT"

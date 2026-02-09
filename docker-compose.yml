@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  threat-prediction-system:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_APP=web_app.py
+      - FLASK_ENV=production
+      - FLASK_SECRET_KEY=${FLASK_SECRET_KEY:-$(openssl rand -hex 32)}
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./reports:/app/reports
+    restart: unless-stopped
+    networks:
+      - threat-network
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - threat-prediction-system
+    restart: unless-stopped
+    networks:
+      - threat-network
+
+networks:
+  threat-network:
+    driver: bridge

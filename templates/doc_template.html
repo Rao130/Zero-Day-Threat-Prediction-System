@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Zero-Day Threat Prediction System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2 glow-text animated-text">{{ title }}</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card glow-border hologram-card">
+            <div class="card-header cyber-header">
+                <i class="bi bi-book"></i> {{ title }}
+            </div>
+            <div class="card-body terminal-effect">
+                <div class="documentation-content">
+                    {{ content|safe }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12 text-center">
+        <a href="/about" class="btn btn-primary animated-button">
+            <i class="bi bi-arrow-left"></i> Back to About
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<style>
+    .documentation-content {
+        font-family: 'Courier New', monospace;
+        line-height: 1.6;
+        color: #0c9118;
+    }
+    .documentation-content h1 {
+        color: #00ffcc;
+        border-bottom: 1px solid #0088ff;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 10px rgba(0, 255, 204, 0.7);
+    }
+    .documentation-content h2 {
+        color: #00aaff;
+        margin-top: 30px;
+        margin-bottom: 15px;
+        text-shadow: 0 0 8px rgba(0, 170, 255, 0.6);
+    }
+    .documentation-content h3 {
+        color: #00ff99;
+        margin-top: 25px;
+        margin-bottom: 10px;
+        text-shadow: 0 0 6px rgba(0, 255, 153, 0.5);
+    }
+    .documentation-content p {
+         color: #00ff99;
+    }
+    .documentation-content code {
+        background-color: rgba(0, 40, 80, 0.8);
+        color: #00ffcc;
+        padding: 2px 4px;
+        border-radius: 3px;
+        border: 1px solid #0088ff;
+        box-shadow: 0 0 5px rgba(0, 136, 255, 0.5);
+    }
+    .documentation-content pre {
+        background-color: rgba(0, 20, 40, 0.9);
+        border: 1px solid #0088ff;
+        border-radius: 5px;
+        padding: 15px;
+        overflow-x: auto;
+        margin: 20px 0;
+        box-shadow: 0 0 15px rgba(0, 136, 255, 0.3);
+    }
+    .documentation-content pre code {
+        background-color: transparent;
+        color: #00ffcc;
+        padding: 0;
+        border: none;
+        box-shadow: none;
+    }
+    .documentation-content ul, .documentation-content ol {
+        margin-bottom: 20px;
+        padding-left: 30px;
+    }
+    .documentation-content li {
+        margin-bottom: 8px;
+        color: #00ff99;
+    }
+    .documentation-content table {
+        width: 100%;
+        margin: 20px 0;
+        border-collapse: collapse;
+    }
+    .documentation-content table, .documentation-content th, .documentation-content td {
+        border: 1px solid #0088ff;
+    }
+    .documentation-content th, .documentation-content td {
+        padding: 10px;
+        text-align: left;
+    }
+    .documentation-content th {
+        background-color: rgba(0, 40, 80, 0.8);
+        color: #00ffcc;
+        text-shadow: 0 0 5px rgba(0, 255, 204, 0.5);
+    }
+    .documentation-content td {
+        background-color: rgba(0, 15, 30, 0.6);
+    }
+    .documentation-content a {
+        color: #00aaff;
+        text-decoration: none;
+    }
+    .documentation-content a:hover {
+        color: #00ffcc;
+        text-decoration: underline;
+        text-shadow: 0 0 8px rgba(0, 255, 204, 0.7);
+    }
+    .documentation-content blockquote {
+        border-left: 3px solid #0088ff;
+        padding-left: 15px;
+        margin: 20px 0;
+        background-color: rgba(0, 30, 60, 0.5);
+        padding: 10px 15px;
+    }
+</style>
+{% endblock %}
